@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEN-BUUR AGRO-TECH - v34 | Gestion Sécurisée</title>
+  <title>SEN-BUUR AGRO-TECH - v35 | Gestion Sécurisée</title>
   
   <!-- Bibliothèques externes -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -2116,10 +2116,223 @@
       #facture .form-select, #facture .form-input { max-width: 100%; min-width: 0; width: 100%; }
     }
 
-    @media print {
-      .sb-modal, .mask-btn { display: none !important; }
+    /* ══ Bloc signatures + cachet (FINAL35) ══ */
+    .signature-block {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;
+      margin-top: 2rem; page-break-inside: avoid; break-inside: avoid;
+    }
+    .sig-col { text-align: center; }
+    .sig-title {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--navy-2); margin-bottom: 0.25rem;
+    }
+    .sig-area { height: 125px; display: flex; align-items: center; justify-content: center; }
+    .sig-line { border-top: 1px solid #94a3b8; padding-top: 0.45rem; font-size: 0.72rem; color: var(--text-secondary); }
+    .signature-block .cachet-img {
+      width: 120px; height: 120px; object-fit: contain;
+      transform: rotate(-8deg); opacity: 0.92; filter: none; margin-bottom: -18px;
+    }
+    .bottom-brand {
+      margin-top: 1.25rem; padding: 0.85rem 0 0; border-top: 2px solid var(--primary);
+      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; color: var(--navy-2);
+      display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+    }
+    .bottom-brand span { font-weight: 500; font-size: 0.72rem; letter-spacing: 0; color: var(--text-secondary); text-align: center; }
+
+    /* ══ Menu WhatsApp depuis les listes ══ */
+    .btn-wa-mini { background: #25d366 !important; color: #fff !important; }
+    .wa-menu .wa-choice {
+      width: 100%; display: flex; align-items: center; gap: 0.85rem; text-align: left;
+      padding: 0.85rem 1rem; margin-bottom: 0.6rem; cursor: pointer;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--light); color: var(--text);
+      font: inherit;
+    }
+    .wa-menu .wa-choice:hover:not(:disabled) { border-color: #25d366; background: #ecfdf3; }
+    .wa-menu .wa-choice:disabled { opacity: 0.5; cursor: not-allowed; }
+    .wa-menu .wa-choice strong { display: block; font-size: 0.95rem; }
+    .wa-menu .wa-choice small { display: block; font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.1rem; }
+    .wa-menu .wa-ico { font-size: 1.5rem; }
+    body.dark .wa-menu .wa-choice:hover:not(:disabled) { background: #12321f; }
+
+    /* Facture préparée hors écran pour l'image (envoi depuis une liste) */
+    .tab-content.offscreen-render {
+      display: block !important; position: fixed !important; left: 0; top: 0;
+      width: 900px !important; z-index: -1; opacity: 0; pointer-events: none;
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       VERSION MOBILE — FINAL35
+       ══════════════════════════════════════════════════════════════ */
+    .bottom-nav, .more-sheet { display: none; }
+
+    @media (max-width: 768px) {
+      html, body { overscroll-behavior-y: none; }
+      body { background: var(--light); }
+
+      /* Conteneur plein écran, place pour la barre du bas */
+      .app-container {
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        min-height: 100vh !important;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+        overflow: visible !important;
+      }
+
+      /* En-tête compact et fixe */
+      .app-header {
+        position: sticky; top: 0; z-index: 60;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        padding: 0.6rem 0.8rem !important;
+        padding-top: calc(0.6rem + env(safe-area-inset-top)) !important;
+        border-bottom-width: 2px;
+      }
+      .app-header > div:first-child { min-width: 0; flex: 1 1 auto; }
+      .app-header > div:first-child p { display: none; }
+      .app-title { font-size: 0.92rem !important; letter-spacing: -0.01em; text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .app-header > div:last-child { flex-wrap: nowrap !important; gap: 0.25rem !important; flex: 0 0 auto; }
+      /* Boutons de l'en-tête réduits à leur icône */
+      .app-header .lock-indicator, .app-header .btn {
+        width: 34px !important; height: 34px; min-height: 34px; padding: 0 !important;
+        justify-content: center !important; font-size: 0 !important; border-radius: 9px !important;
+      }
+      .app-header .btn, .app-header button[onclick="toggleDarkMode()"] { font-size: 1rem !important; width: 34px !important; }
+      #driveHeaderStatus::before { content: '☁️'; font-size: 1rem; }
+      .app-header [onclick="openVenteRapide()"]::before { content: '⚡'; font-size: 1rem; }
+      .app-header [onclick="manualLock()"]::before { content: '🔒'; font-size: 1rem; }
+
+      /* Filtres compacts : recherche sur toute la largeur, segment + réinitialiser côte à côte */
+      .tab-content [style*="grid-template-columns: 1fr auto auto"] {
+        grid-template-columns: 1fr auto !important; gap: 0.6rem !important; align-items: end !important;
+      }
+      .tab-content [style*="grid-template-columns: 1fr auto auto"] > :first-child { grid-column: 1 / -1; }
+      .tab-content [style*="grid-template-columns: 1fr auto auto"] .btn { width: auto !important; }
+
+      /* Bande de chiffres sur une ligne */
+      .mobile-kpi-strip {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0.35rem !important;
+        padding: 0.5rem !important;
+        background: var(--white) !important;
+      }
+      .mobile-kpi-item { padding: 0.4rem 0.2rem !important; border-radius: 8px !important; min-width: 0; }
+      .mobile-kpi-val { font-size: 0.85rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mobile-kpi-lbl { font-size: 0.62rem !important; white-space: nowrap; }
+
+      /* Onglets du haut remplacés par la barre du bas */
+      .nav-tabs { display: none !important; }
+      .tab-content { padding: 1rem 0.85rem !important; }
+      .tab-content h2 { font-size: 1.15rem; }
+
+      /* Barre de navigation en bas */
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+        background: var(--white);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .bottom-nav button {
+        border: none; background: none; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; min-height: 60px; padding: 0.35rem 0;
+        font: 600 0.66rem var(--font); color: var(--text-secondary);
+      }
+      .bottom-nav button .bn-ico { font-size: 1.25rem; line-height: 1; }
+      .bottom-nav button.active { color: var(--primary); }
+      .bottom-nav button.active .bn-ico { transform: translateY(-1px); }
+      .bottom-nav button { position: relative; }
+      .bottom-nav button.active::before {
+        content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+        width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--secondary);
+      }
+
+      /* Feuille « Plus » */
+      .more-sheet { position: fixed; inset: 0; z-index: 80; background: rgba(7, 20, 39, 0.5); align-items: flex-end; }
+      .more-sheet.active { display: flex; }
+      .more-sheet-card {
+        width: 100%; background: var(--white); border-radius: 18px 18px 0 0;
+        padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+        animation: sheetUp 0.2s ease;
+      }
+      .more-sheet-card::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 0.75rem; }
+      .more-sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+      .more-sheet-grid button {
+        border: 1px solid var(--border); background: var(--light); border-radius: 12px;
+        min-height: 72px; font: 600 0.78rem var(--font); color: var(--text); cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      }
+      .more-sheet-grid button.active { border-color: var(--primary); color: var(--primary); background: var(--accent-soft); }
+      @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+      /* Saisie : 16px évite le zoom automatique sur iPhone */
+      input, select, textarea, .form-input, .form-select { font-size: 16px !important; }
+      .form-input, .form-select { min-height: 44px; }
+      .btn { min-height: 42px; }
+
+      /* Listes en fiches (cartes) */
+      .table-container { overflow: visible !important; border: none !important; box-shadow: none !important; background: transparent !important; }
+      .m-cards { min-width: 0 !important; width: 100%; border-collapse: separate; }
+      .m-cards thead { display: none; }
+      .m-cards tbody, .m-cards tr { display: block; width: 100%; }
+      .m-cards tr {
+        background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+        box-shadow: var(--shadow); margin-bottom: 0.7rem; padding: 0.55rem 0.85rem;
+      }
+      .m-cards tr:hover { background: var(--white) !important; }
+      .m-cards td {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+        padding: 0.28rem 0 !important; border: none !important;
+        white-space: normal !important; font-size: 0.86rem !important; text-align: right;
+      }
+      .m-cards td::before {
+        content: attr(data-label); flex: 0 0 auto; text-align: left;
+        font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary);
+      }
+      .m-cards td[data-label=""]::before, .m-cards td[colspan]::before { display: none; }
+      .m-cards td[colspan] { justify-content: center; text-align: center; }
+      .m-cards td[data-label="Client"] { font-size: 1rem !important; font-weight: 700; }
+      .m-cards td.m-actions {
+        flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem;
+        border-top: 1px solid var(--border) !important; margin-top: 0.35rem; padding-top: 0.6rem !important;
+      }
+      .m-cards td.m-actions::before { display: none; }
+      .m-cards td .btn, .m-cards td .btn-sm { width: auto !important; min-height: 38px; padding: 0.45rem 0.7rem !important; font-size: 0.85rem !important; }
+
+      /* Fenêtres : ouverture depuis le bas */
+      .payment-modal.active, .recu-modal.active, .historique-modal.active, .vente-rapide-modal.active, .sb-modal.active {
+        align-items: flex-end !important; padding: 0 !important;
+      }
+      .payment-modal-content, .recu-content, .historique-content, .vente-rapide-content, .sb-modal-card {
+        width: 100% !important; max-width: 100% !important;
+        max-height: 92vh !important; overflow-y: auto !important;
+        border-radius: 18px 18px 0 0 !important; margin: 0 !important;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+      }
+
+      /* Facture à l'écran */
+      .facture { padding: 1rem !important; }
+      .invoice-header-modern { grid-template-columns: 1fr !important; gap: 1rem !important; padding-bottom: 1rem !important; margin-bottom: 1.25rem !important; }
+      .invoice-meta-modern { text-align: left !important; }
+      #invoiceContent > div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+      .totaux-modern { grid-template-columns: 1fr !important; }
+      #invoiceContent .table-container { overflow-x: auto !important; }
+      .action-buttons-modern { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.5rem !important; }
+      .action-buttons-modern .btn-wa { grid-column: 1 / -1; order: -1; }
+      .signature-block { gap: 1rem !important; }
+
+      /* Messages au-dessus de la barre du bas */
+      .toast { top: auto !important; bottom: calc(76px + env(safe-area-inset-bottom)) !important; left: 12px !important; right: 12px !important; }
+    }
+
+    @media print {
+      .sb-modal, .mask-btn, .bottom-nav, .more-sheet { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -2150,7 +2363,7 @@
           <div class="attempt-dot" id="dot3"></div>
         </div>
         <div class="login-error" id="loginError"></div>
-        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v34</div>
+        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v35</div>
       </div>
 
       <!-- ÉTAPE 2 : Première configuration -->
@@ -2715,24 +2928,33 @@
 
         <div id="fPhrase" class="invoice-phrase"></div>
 
+        <div id="engagementSection" class="engagement">
+          <h4>Contrat d'engagement</h4>
+          <div id="contratTexte"></div>
+          <button class="btn" onclick="confirmAgreement()">Lu et approuvé</button>
+        </div>
+
+        <!-- SIGNATURES & CACHET (FINAL35) -->
+        <div class="signature-block">
+          <div class="sig-col">
+            <div class="sig-title">Le client</div>
+            <div class="sig-area"></div>
+            <div class="sig-line">Signature précédée de la mention « Lu et approuvé »</div>
+          </div>
+          <div class="sig-col sig-company">
+            <div class="sig-title">Pour SEN-BUUR AGRO-TECH</div>
+            <div class="sig-area"><img class="cachet-img" id="factureCachet" alt="Cachet SEN-BUUR AGRO-TECH"></div>
+            <div class="sig-line">Cachet et signature de la Direction</div>
+          </div>
+        </div>
+
         <div class="footnote">
           Les articles restent la propriété du vendeur jusqu'à payement complet. Les produits sont garantis contre tout défaut de fabrication et les réparations effectuées dans le cadre de cette garantie sont gratuites.
         </div>
 
         <div class="bottom-brand">
-          SEN BUUR AGRO-TECH<br>
-          <span style="font-weight: normal;">NINEA : 008835459</span>
-        </div>
-
-        <!-- CACHET OFFICIEL -->
-        <div class="cachet-zone">
-          <img class="cachet-img" id="factureCachet" alt="Cachet SEN-BUUR AGRO-TECH">
-        </div>
-
-        <div id="engagementSection" class="engagement">
-          <h4>Contrat d'engagement</h4>
-          <div id="contratTexte"></div>
-          <button class="btn" onclick="confirmAgreement()">Lu et approuvé</button>
+          SEN-BUUR AGRO-TECH
+          <span>NINEA : 008835459 · Keur Massar / Marché Colobane, Dakar · Tél : 77 264 12 09 / 76 167 07 60</span>
         </div>
 
         <div class="action-buttons-modern">
@@ -4321,6 +4543,7 @@
           </td>
           <td><strong style="color: ${remaining(c) > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(remaining(c))}</strong></td>
           <td style="white-space: nowrap;">
+            <button class="btn btn-sm btn-wa-mini" onclick="openWaMenu(${c.id})" title="Envoyer facture ou reçu sur WhatsApp">📲</button>
             <button class="btn btn-sm btn-outline" onclick="editClient(${c.id})" title="Modifier">✏️</button>
             <button class="btn btn-sm" onclick="openHistorique(${c.id})" title="Historique" style="background:var(--secondary);color:white;">📋</button>
             <button class="btn btn-sm btn-danger" onclick="deleteClient(${c.id})" title="Supprimer">🗑️</button>
@@ -4446,6 +4669,7 @@
           </td>
           <td><strong style="color: var(--success);">${fmt(remaining(c))}</strong></td>
           <td style="white-space: nowrap;">
+            <button class="btn btn-sm btn-wa-mini" onclick="openWaMenu(${c.id})" title="Envoyer facture ou reçu sur WhatsApp">📲</button>
             <button class="btn btn-sm btn-outline" onclick="editClient(${c.id})" title="Modifier">✏️</button>
             <button class="btn btn-sm" onclick="openHistorique(${c.id})" title="Historique" style="background:var(--secondary);color:white;">📋</button>
             <button class="btn btn-sm btn-danger" onclick="deleteClient(${c.id})" title="Supprimer">🗑️</button>
@@ -6225,6 +6449,8 @@
 
     const switchTab = (tabId) => {
       hideTotalRestant();
+      updateMobileNav(tabId);
+      if (window.innerWidth <= 768) window.scrollTo(0, 0);
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       
@@ -6325,7 +6551,7 @@
         </div>
         <div class="recu-row">
           <span class="label">📅 Échéance</span>
-          <span class="value">N° ${echeanceIdx + 1}</span>
+          <span class="value">${opts.label ? escH(opts.label) : 'N° ' + (echeanceIdx + 1)}</span>
         </div>
         <div class="recu-row">
           <span class="label">💳 Méthode</span>
@@ -6892,6 +7118,10 @@
           scale: 2, backgroundColor: '#ffffff', useCORS: true, allowTaint: true,
           logging: false, imageTimeout: 15000,
           onclone: (doc) => {
+            doc.querySelectorAll('.offscreen-render').forEach(e => {
+              e.style.setProperty('opacity', '1', 'important');
+              e.style.setProperty('z-index', 'auto', 'important');
+            });
             doc.querySelectorAll(isFacture
               ? '#invoiceContent .action-buttons-modern, #engagementSection > button'
               : '#recuContent .recu-actions, #recuContent .recu-download-btns').forEach(b => b.remove());
@@ -6965,6 +7195,135 @@
       if (typeof closePaymentModal === 'function') closePaymentModal();
       showRecuPaiement(c, echIdx, montant, last ? last.mode : '—', { date: last ? last.date : (ech && ech.date) });
       await shareWhatsApp('recu', btn && document.body.contains(btn) ? btn : document.querySelector('.btn-dl-wa'));
+    };
+
+    // ═════════════════════════════════════════════════════════════
+    // VERSION MOBILE (FINAL35) : barre du bas, feuille « Plus », listes en fiches
+    // ═════════════════════════════════════════════════════════════
+    const MAIN_TABS = [['vente', '📝', 'Vente'], ['clients', '👥', 'Clients'], ['facture', '🧾', 'Facture'], ['rappels', '📞', 'Rappels']];
+
+    function buildMobileNav() {
+      if (document.getElementById('bottomNav')) return;
+      const nav = document.createElement('nav');
+      nav.id = 'bottomNav';
+      nav.className = 'bottom-nav';
+      nav.setAttribute('aria-label', 'Navigation principale');
+      nav.innerHTML = MAIN_TABS.map(([id, ico, label]) =>
+        '<button type="button" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')"><span class="bn-ico">' + ico + '</span>' + label + '</button>'
+      ).join('') + '<button type="button" data-tab="more" onclick="openMoreSheet()"><span class="bn-ico">☰</span>Plus</button>';
+      document.getElementById('appContainer').appendChild(nav);
+
+      const others = [...document.querySelectorAll('.nav-tabs .tab-btn')]
+        .map(b => ({ id: ((b.getAttribute('onclick') || '').match(/switchTab\('([^']+)'\)/) || [])[1], label: b.textContent.trim() }))
+        .filter(t => t.id && !MAIN_TABS.some(m => m[0] === t.id));
+      const sheet = document.createElement('div');
+      sheet.id = 'moreSheet';
+      sheet.className = 'more-sheet';
+      sheet.innerHTML = '<div class="more-sheet-card" role="dialog" aria-label="Autres rubriques"><div class="more-sheet-grid">' +
+        others.map(t => {
+          const parts = t.label.split(' ');
+          const ico = parts.shift();
+          return '<button type="button" data-tab="' + t.id + '" onclick="closeMoreSheet(); switchTab(\'' + t.id + '\')"><span style="font-size:1.4rem">' + ico + '</span>' + escH(parts.join(' ')) + '</button>';
+        }).join('') + '</div></div>';
+      sheet.addEventListener('click', e => { if (e.target === sheet) closeMoreSheet(); });
+      document.body.appendChild(sheet);
+    }
+    function openMoreSheet() { document.getElementById('moreSheet')?.classList.add('active'); }
+    function closeMoreSheet() { document.getElementById('moreSheet')?.classList.remove('active'); }
+    function updateMobileNav(tabId) {
+      const isMain = MAIN_TABS.some(m => m[0] === tabId);
+      document.querySelectorAll('#bottomNav button').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === tabId || (!isMain && b.dataset.tab === 'more')));
+      document.querySelectorAll('#moreSheet button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    }
+
+    // Étiquettes de colonnes pour l'affichage en fiches sur téléphone
+    function labelTables() {
+      document.querySelectorAll('.tab-content table').forEach(t => {
+        if (t.closest('#invoiceContent')) return;
+        t.classList.add('m-cards');
+        const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+        t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+          const h = heads[i] || '';
+          if (td.dataset.label !== h) td.dataset.label = h;
+          if (/^actions?$/i.test(h)) td.classList.add('m-actions');
+        }));
+      });
+    }
+    let labelTimer = null;
+    new MutationObserver(() => { clearTimeout(labelTimer); labelTimer = setTimeout(labelTables, 30); })
+      .observe(document.getElementById('appContainer'), { childList: true, subtree: true });
+
+    // ═════════════════════════════════════════════════════════════
+    // ENVOI WHATSAPP DEPUIS LES LISTES (sans passer par Vente/Facture)
+    // ═════════════════════════════════════════════════════════════
+    const lastRecuInfo = (c) => {
+      const pays = c.payments || [];
+      if (pays.length) {
+        const p = pays[pays.length - 1];
+        return { kind: 'paiement', p, label: 'Dernier paiement : ' + fmt(p.montant) + (p.date ? ' (' + new Date(p.date).toLocaleDateString('fr-FR') + ')' : '') };
+      }
+      if ((c.acompte || 0) > 0) {
+        const cash = c.typePaiement === 'cash' && remaining(c) === 0;
+        return { kind: 'acompte', label: (cash ? 'Paiement comptant : ' : 'Acompte : ') + fmt(c.acompte), cash };
+      }
+      return null;
+    };
+
+    function openWaMenu(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      let m = document.getElementById('waMenu');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'waMenu';
+        m.className = 'sb-modal';
+        m.addEventListener('click', e => { if (e.target === m) closeWaMenu(); });
+        document.body.appendChild(m);
+      }
+      const info = lastRecuInfo(c);
+      m.innerHTML = '<div class="sb-modal-card wa-menu" role="dialog" aria-modal="true" aria-labelledby="waMenuTitle">' +
+        '<h3 id="waMenuTitle">📲 Envoyer sur WhatsApp</h3>' +
+        '<p class="sb-modal-sub">' + escH(c.nom) + ' · ' + escH(revealField(c.tel) || 'pas de numéro') + '</p>' +
+        '<button type="button" class="wa-choice" onclick="sendInvoiceFromList(' + c.id + ', this)"><span class="wa-ico">🧾</span><span><strong>La facture</strong><small>' + escH(summaryProduits(c)) + ' · ' + fmt(c.prixVente) + '</small></span></button>' +
+        '<button type="button" class="wa-choice" ' + (info ? '' : 'disabled ') + 'onclick="sendRecuFromList(' + c.id + ', this)"><span class="wa-ico">💳</span><span><strong>Le reçu</strong><small>' + escH(info ? info.label : 'Aucun paiement enregistré') + '</small></span></button>' +
+        '<div class="sb-modal-actions"><button type="button" class="btn btn-outline" onclick="closeWaMenu()">Annuler</button></div>' +
+        '</div>';
+      m.classList.add('active');
+    }
+    function closeWaMenu() { document.getElementById('waMenu')?.classList.remove('active'); }
+
+    const sendInvoiceFromList = async (id, btn) => {
+      const tab = document.getElementById('facture');
+      const wasActive = tab.classList.contains('active');
+      const sel = document.getElementById('selectClient');
+      if (![...sel.options].some(o => o.value === String(id))) {
+        const q = document.getElementById('clientSearch'); if (q) q.value = '';
+        const st = document.getElementById('filterFactureStatus'); if (st) st.value = '';
+        filterClients();
+      }
+      sel.value = String(id);
+      generateInvoice();
+      if (!wasActive) tab.classList.add('offscreen-render');
+      try {
+        await shareWhatsApp('facture', btn);
+      } finally {
+        if (!wasActive) tab.classList.remove('offscreen-render');
+        closeWaMenu();
+      }
+    };
+
+    const sendRecuFromList = async (id, btn) => {
+      const c = clients.find(x => x.id === id);
+      const info = c && lastRecuInfo(c);
+      if (!info) { showToast('Aucun paiement enregistré pour ce client', 'error'); return; }
+      if (info.kind === 'paiement') {
+        showRecuPaiement(c, (Number(info.p.echeance) || 1) - 1, info.p.montant, info.p.mode, { date: info.p.date });
+      } else {
+        showRecuPaiement(c, -1, c.acompte, info.cash ? 'Comptant' : 'Acompte', { date: c.date, label: info.cash ? 'Paiement comptant' : 'Acompte' });
+      }
+      closeWaMenu();
+      await shareWhatsApp('recu', document.querySelector('.btn-dl-wa'));
     };
 
     const openShareModal = () => {
@@ -7048,6 +7407,8 @@
 
     const appInit = () => {
       init();
+      buildMobileNav();
+      updateMobileNav('vente');
       initTimeoutButtons();
       renderMobileKpi();
       injectCachet();
