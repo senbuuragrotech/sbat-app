@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEN-BUUR AGRO-TECH - v33 | Gestion Sécurisée</title>
+  <title>SEN-BUUR AGRO-TECH - v34 | Gestion Sécurisée</title>
   
   <!-- Bibliothèques externes -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -2102,6 +2102,10 @@
     .btn-wa, .btn-wa-solid, .btn-dl-wa { background: #25d366 !important; color: #fff !important; border: none; }
     .btn-wa:hover, .btn-wa-solid:hover, .btn-dl-wa:hover { background: #1ebe5a !important; }
     .btn-wa { box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); }
+    .recu-download-btns { flex-wrap: wrap; }
+    .recu-download-btns .btn-dl-wa { flex: 1 1 100%; padding: 0.8rem; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); }
+    .btn-recu-wa { background: #25d366 !important; color: #fff !important; margin-bottom: 0.4rem; }
+    .btn-recu-wa:hover { background: #1ebe5a !important; }
 
     /* ══ Mobile : rien ne dépasse de l'écran ══ */
     @media (max-width: 768px) {
@@ -2146,7 +2150,7 @@
           <div class="attempt-dot" id="dot3"></div>
         </div>
         <div class="login-error" id="loginError"></div>
-        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v33</div>
+        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v34</div>
       </div>
 
       <!-- ÉTAPE 2 : Première configuration -->
@@ -2722,7 +2726,7 @@
 
         <!-- CACHET OFFICIEL -->
         <div class="cachet-zone">
-          <img class="cachet-img" id="factureCachet" src="" alt="Cachet SEN-BUUR AGRO-TECH" onerror="this.style.display='none'">
+          <img class="cachet-img" id="factureCachet" alt="Cachet SEN-BUUR AGRO-TECH">
         </div>
 
         <div id="engagementSection" class="engagement">
@@ -2903,7 +2907,7 @@
             Merci pour votre confiance 🙏<br>
             NINEA : 008835459 — Tél : 77 264 12 09 / 76 167 07 60
           </div>
-          <img class="cachet-img" id="recuCachet" src="" alt="Cachet" onerror="this.style.display='none'"
+          <img class="cachet-img" id="recuCachet" alt="Cachet"
                style="width:80px;height:80px;margin-left:0.5rem;">
         </div>
         <div class="recu-actions" style="margin-top:0.75rem;">
@@ -2911,7 +2915,7 @@
           <button class="btn btn-sm btn-danger" onclick="closeRecuModal()" style="flex:1;">✖ Fermer</button>
         </div>
         <div class="recu-download-btns">
-          <button class="btn-download btn-dl-wa" onclick="shareWhatsApp('recu', this)">📲 WhatsApp (PNG)</button>
+          <button class="btn-download btn-dl-wa" onclick="shareWhatsApp('recu', this)">📲 Envoyer le reçu sur WhatsApp</button>
           <button class="btn-download btn-dl-jpeg" onclick="downloadRecuJPEG()">🖼️ Télécharger JPEG</button>
           <button class="btn-download btn-dl-pdf"  onclick="downloadRecuPDF()">📄 Télécharger PDF</button>
         </div>
@@ -4628,6 +4632,7 @@
           </div>
         </div>
         <div class="echeance-actions">
+          ${(echeance.paid || 0) > 0 || isPaid ? `<button type="button" class="btn-pay btn-recu-wa" onclick="resendRecuWhatsApp(${client.id}, ${format === 'old' ? oldIndex : index + 1}, ${format === 'old' ? oldIndex - 1 : index}, this)">📲 Reçu WhatsApp</button>` : ''}
           <button class="btn-pay" onclick="showPaymentForm(${index}, '${format}', ${oldIndex})" ${isPaid && restant === 0 ? 'disabled' : ''}>
             💳 ${isPaid && restant === 0 ? 'Payé intégralement' : 'Enregistrer un paiement'}
           </button>
@@ -5314,7 +5319,8 @@
   const phraseEl = document.getElementById('fPhrase');
   if (phraseEl) phraseEl.textContent = `Cette facture est arrêtée à la somme de ${lettres}`;
 
-  const moratoire = c.typePaiement === 'moratoire';
+  // Contrat d'engagement : seulement si vente à crédit ET encore un reste à payer
+  const moratoire = c.typePaiement === 'moratoire' && remaining(c) > 0;
   const engEl = document.getElementById('engagementSection');
   if (engEl) engEl.style.display = moratoire ? 'block' : 'none';
 
@@ -6285,12 +6291,13 @@
     // 1. REÇU DE PAIEMENT INSTANTANÉ
     // ══════════════════════════════════════════════════════════════════
 
-    const showRecuPaiement = (client, echeanceIdx, montantPaye, methode) => {
+    const showRecuPaiement = (client, echeanceIdx, montantPaye, methode, opts = {}) => {
       window.currentRecuClient = client;
       document.getElementById('recuLogo').src = LOGO_B64;
 
-      const dateAujourd = new Date().toLocaleDateString('fr-FR');
-      const heureAujourd = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      const datePaiement = opts.date ? new Date(opts.date) : new Date();
+      const dateAujourd = datePaiement.toLocaleDateString('fr-FR');
+      const heureAujourd = opts.date ? '' : new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
       const resteApres = remaining(client);
       const numRecu = 'REC-' + String(client.id).padStart(4,'0') + '-' + Date.now().toString().slice(-4);
 
@@ -6302,7 +6309,7 @@
         </div>
         <div class="recu-row">
           <span class="label">📅 Date</span>
-          <span class="value">${dateAujourd} à ${heureAujourd}</span>
+          <span class="value">${dateAujourd}${heureAujourd ? ' à ' + heureAujourd : ''}</span>
         </div>
         <div class="recu-row">
           <span class="label">👤 Client</span>
@@ -6322,10 +6329,10 @@
         </div>
         <div class="recu-row">
           <span class="label">💳 Méthode</span>
-          <span class="value">${methode}</span>
+          <span class="value">${escH(methode || '—')}</span>
         </div>
         <div class="recu-row">
-          <span class="label">📊 Reste après paiement</span>
+          <span class="label">📊 ${opts.date ? 'Reste à ce jour' : 'Reste après paiement'}</span>
           <span class="value" style="color:${resteApres > 0 ? 'var(--danger)' : 'var(--success)'};">
             ${fmt(resteApres)} ${resteApres === 0 ? '✅' : ''}
           </span>
@@ -6928,12 +6935,36 @@
           ? 'Bonjour ' + (client.nom || '') + ', veuillez trouver ci-joint votre facture SEN-BUUR AGRO-TECH. Merci pour votre confiance 🙏'
           : 'Bonjour ' + (client.nom || '') + ', voici votre reçu de paiement SEN-BUUR AGRO-TECH. Merci 🙏';
         pendingShare = { blob, name, text, phone: senPhone(client.tel), url: URL.createObjectURL(blob) };
-        openShareModal();
+        const file = new File([blob], name, { type: 'image/png' });
+        if (canShareFiles() && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], text });   // ouvre directement le choix WhatsApp
+            URL.revokeObjectURL(pendingShare.url); pendingShare = null;
+            showToast('✅ Image partagée');
+          } catch (e) {
+            if (e.name === 'AbortError') { URL.revokeObjectURL(pendingShare.url); pendingShare = null; }
+            else openShareModal(); // geste expiré (iPhone) : un appui sur « Envoyer » suffit
+          }
+        } else {
+          openShareModal();
+        }
       } catch (e) {
         console.error(e);
         showToast('Erreur lors de la création de l\'image', 'error');
       }
       if (btn) { btn.innerHTML = origText; btn.disabled = false; }
+    };
+
+    const resendRecuWhatsApp = async (clientId, echeanceNum, echIdx, btn) => {
+      const c = clients.find(x => x.id === clientId);
+      if (!c) return;
+      const pays = (c.payments || []).filter(p => Number(p.echeance) === Number(echeanceNum));
+      const last = pays[pays.length - 1];
+      const ech = (c.echeances || [])[echIdx];
+      const montant = last ? last.montant : (ech ? (ech.paid || ech.montant) : (c['paid' + echeanceNum] || 0));
+      if (typeof closePaymentModal === 'function') closePaymentModal();
+      showRecuPaiement(c, echIdx, montant, last ? last.mode : '—', { date: last ? last.date : (ech && ech.date) });
+      await shareWhatsApp('recu', btn && document.body.contains(btn) ? btn : document.querySelector('.btn-dl-wa'));
     };
 
     const openShareModal = () => {
@@ -7011,7 +7042,7 @@
     const injectCachet = () => {
       ['factureCachet', 'recuCachet'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.src = CACHET_B64;
+        if (el) { el.src = CACHET_B64; el.style.display = ''; }
       });
     };
 
