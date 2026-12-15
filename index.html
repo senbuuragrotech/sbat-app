@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEN-BUUR AGRO-TECH - v35 | Gestion Sécurisée</title>
+  <title>SEN-BUUR AGRO-TECH - v36 | Gestion Sécurisée</title>
   
   <!-- Bibliothèques externes -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -2139,6 +2139,24 @@
     }
     .bottom-brand span { font-weight: 500; font-size: 0.72rem; letter-spacing: 0; color: var(--text-secondary); text-align: center; }
 
+    .recu-modal.capturing { align-items: flex-start !important; overflow: visible !important; }
+    .recu-modal.capturing .recu-content { max-height: none !important; overflow: visible !important; animation: none !important; transform: none !important; }
+
+    /* ══ Échéancier du reçu (FINAL36) ══ */
+    .recu-ech { margin-top: 0.85rem; }
+    .recu-ech-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--navy-2); margin-bottom: 0.35rem; }
+    .recu-ech-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+    .recu-ech-table th { background: var(--navy-2); color: #fff; font-weight: 600; padding: 0.35rem 0.3rem; text-align: left; }
+    .recu-ech-table th:first-child { border-radius: 6px 0 0 0; } .recu-ech-table th:last-child { border-radius: 0 6px 0 0; }
+    .recu-ech-table td { padding: 0.32rem 0.3rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .recu-ech-table tr.re-current td { background: #e0e7ff; font-weight: 700; }
+    .recu-ech-table tr.re-acompte td { color: var(--text-secondary); }
+    .recu-ech-table .re-ok { color: #047857; } .recu-ech-table .re-part { color: #1d4ed8; } .recu-ech-table .re-wait { color: #b45309; }
+    .recu-ech-sum { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; font-size: 0.75rem; color: var(--text-secondary); }
+    .recu-ech-sum strong { color: var(--text); }
+    body.dark .recu-ech-table tr.re-current td { background: #1e3a8a; }
+    @media (max-width: 400px) { .recu-ech-table { font-size: 0.68rem; } .recu-ech-table td, .recu-ech-table th { padding: 0.3rem 0.2rem; } }
+
     /* ══ Menu WhatsApp depuis les listes ══ */
     .btn-wa-mini { background: #25d366 !important; color: #fff !important; }
     .wa-menu .wa-choice {
@@ -2363,7 +2381,7 @@
           <div class="attempt-dot" id="dot3"></div>
         </div>
         <div class="login-error" id="loginError"></div>
-        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v35</div>
+        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v36</div>
       </div>
 
       <!-- ÉTAPE 2 : Première configuration -->
@@ -3124,6 +3142,7 @@
         </div>
         <div class="recu-body" id="recuBody"></div>
         <div class="recu-total" id="recuTotal"></div>
+        <div id="recuEcheances" class="recu-ech"></div>
         <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:0.75rem;">
           <div class="recu-footer" style="margin:0;border:none;padding:0;text-align:left;flex:1;">
             Merci pour votre confiance 🙏<br>
@@ -6570,6 +6589,42 @@
         <span>${fmt(montantPaye)}</span>
       `;
 
+      // Échéancier du client (FINAL36)
+      const echZone = document.getElementById('recuEcheances');
+      if (echZone) {
+        let rows = [];
+        if (Array.isArray(client.echeances) && client.echeances.length) {
+          rows = client.echeances.map(e => ({
+            date: e.date, montant: Number(e.montant) || 0,
+            paid: (typeof e.paid === 'number' && !isNaN(e.paid)) ? e.paid : (e.status === 'paye' ? (Number(e.montant) || 0) : 0)
+          }));
+        } else {
+          [1, 2, 3].forEach(i => {
+            if ((client['e' + i] || 0) > 0) rows.push({ date: client['d' + i], montant: client['e' + i], paid: client['paid' + i] || 0 });
+          });
+        }
+        if (rows.length) {
+          const fdate = d => d ? new Date(d).toLocaleDateString('fr-FR') : 'À convenir';
+          const statut = r => r.montant > 0 && r.paid >= r.montant ? '<span class="re-ok">✅ Payée</span>'
+            : r.paid > 0 ? '<span class="re-part">⚡ Partielle</span>' : '<span class="re-wait">⏳ À venir</span>';
+          let html = '<div class="recu-ech-title">📅 Échéancier</div><table class="recu-ech-table"><thead><tr>' +
+            '<th>N°</th><th>Date</th><th>Prévu</th><th>Payé</th><th>Statut</th></tr></thead><tbody>';
+          if ((client.acompte || 0) > 0 && client.typePaiement === 'moratoire') {
+            html += '<tr class="re-acompte"><td>—</td><td>' + fdate(client.date) + '</td><td>Acompte</td><td>' + fmt(client.acompte) + '</td><td><span class="re-ok">✅ Versé</span></td></tr>';
+          }
+          rows.forEach((r, i) => {
+            html += '<tr' + (i === echeanceIdx ? ' class="re-current"' : '') + '><td><strong>' + (i + 1) + '</strong></td><td>' + fdate(r.date) +
+              '</td><td>' + fmt(r.montant) + '</td><td>' + fmt(r.paid) + '</td><td>' + statut(r) + '</td></tr>';
+          });
+          const totalPaye = Math.max(0, (Number(client.prixVente) || 0) - resteApres);
+          html += '</tbody></table><div class="recu-ech-sum"><span>Prix total : <strong>' + fmt(client.prixVente) +
+            '</strong></span><span>Total versé : <strong>' + fmt(totalPaye) + '</strong></span></div>';
+          echZone.innerHTML = html;
+        } else {
+          echZone.innerHTML = '';
+        }
+      }
+
       // Cachet sur le reçu
       const cachetRecu = document.getElementById('recuCachet');
       if (cachetRecu) cachetRecu.src = CACHET_B64;
@@ -7113,11 +7168,18 @@
         ? '.action-buttons-modern, #engagementSection > button'
         : '.recu-actions, .recu-download-btns');
       toHide.forEach(b => b.style.visibility = 'hidden');
+      const recuModalEl = isFacture ? null : document.getElementById('recuModal');
+      if (recuModalEl) recuModalEl.classList.add('capturing');
       try {
         const opts = {
           scale: 2, backgroundColor: '#ffffff', useCORS: true, allowTaint: true,
           logging: false, imageTimeout: 15000,
           onclone: (doc) => {
+            doc.querySelectorAll('#recuContent, #invoiceContent').forEach(e => {
+              e.style.setProperty('animation', 'none', 'important');
+              e.style.setProperty('transform', 'none', 'important');
+              e.style.setProperty('opacity', '1', 'important');
+            });
             doc.querySelectorAll('.offscreen-render').forEach(e => {
               e.style.setProperty('opacity', '1', 'important');
               e.style.setProperty('z-index', 'auto', 'important');
@@ -7132,10 +7194,12 @@
           }
         };
         if (isFacture) opts.windowWidth = 900;
+        else opts.windowHeight = Math.max(window.innerHeight, el.scrollHeight + 40);
         const canvas = await window.html2canvas(el, opts);
         return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('PNG')), 'image/png'));
       } finally {
         toHide.forEach(b => b.style.visibility = '');
+        if (recuModalEl) recuModalEl.classList.remove('capturing');
       }
     };
 
