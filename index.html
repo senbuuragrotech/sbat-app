@@ -2,12 +2,21 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEN-BUUR AGRO-TECH - v36 | Gestion Sécurisée</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SEN-BUUR">
+  <title>SEN-BUUR AGRO-TECH - v38 | Gestion Sécurisée</title>
   
   <!-- Bibliothèques externes -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
   
   <style>
     :root {
@@ -2142,6 +2151,28 @@
     .recu-modal.capturing { align-items: flex-start !important; overflow: visible !important; }
     .recu-modal.capturing .recu-content { max-height: none !important; overflow: visible !important; animation: none !important; transform: none !important; }
 
+    /* ══ Options : sauvegarde & installation (FINAL37) ══ */
+    .opt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+    .opt-card { border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; background: var(--white); box-shadow: var(--shadow); }
+    .opt-card-head { display: flex; gap: 0.75rem; align-items: center; }
+    .opt-card-head strong { display: block; font-size: 0.98rem; }
+    .opt-card-head small { display: block; font-size: 0.8rem; font-weight: 600; margin-top: 0.1rem; }
+    .opt-ico { font-size: 1.6rem; }
+    .opt-help { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0.6rem 0 0.8rem; }
+    .opt-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    @media (max-width: 768px) { .opt-cards { grid-template-columns: 1fr; } .opt-actions .btn { flex: 1 1 auto; } }
+
+    /* ══ Synchronisation en ligne (FINAL38) ══ */
+    .opt-card-wide { grid-column: 1 / -1; }
+    .cloud-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .cloud-msg { font-size: 0.82rem; margin-top: 0.6rem; line-height: 1.4; }
+    #driveHeaderStatus { cursor: pointer; }
+    #driveHeaderStatus.sync-ok { box-shadow: inset 0 -3px 0 #22c55e; }
+    #driveHeaderStatus.sync-busy { box-shadow: inset 0 -3px 0 #60a5fa; }
+    #driveHeaderStatus.sync-offline { box-shadow: inset 0 -3px 0 #f59e0b; }
+    #driveHeaderStatus.sync-error, #driveHeaderStatus.sync-password, #driveHeaderStatus.sync-decrypt { box-shadow: inset 0 -3px 0 #ef4444; }
+    @media (max-width: 768px) { .cloud-form { grid-template-columns: 1fr; } }
+
     /* ══ Échéancier du reçu (FINAL36) ══ */
     .recu-ech { margin-top: 0.85rem; }
     .recu-ech-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--navy-2); margin-bottom: 0.35rem; }
@@ -2381,7 +2412,7 @@
           <div class="attempt-dot" id="dot3"></div>
         </div>
         <div class="login-error" id="loginError"></div>
-        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v36</div>
+        <div class="login-footer">🔒 Données protégées · SEN-BUUR AGRO-TECH v38</div>
       </div>
 
       <!-- ÉTAPE 2 : Première configuration -->
@@ -3066,6 +3097,45 @@
           </div>
         </div>
       </div>
+      <!-- SAUVEGARDE & INSTALLATION (FINAL37) -->
+      <div class="opt-cards">
+        <div class="opt-card opt-card-wide" id="cloudCard">
+          <div class="opt-card-head"><span class="opt-ico">☁️</span><div><strong>Synchronisation en ligne</strong><small id="cloudStatusText">Non connectée</small></div></div>
+          <div id="cloudSignedOut">
+            <p class="opt-help">Sauvegarde <strong>automatique</strong> et utilisation sur <strong>plusieurs téléphones</strong>. Vos données sont <strong>chiffrées avec le mot de passe de l'application</strong> avant de quitter l'appareil : personne d'autre ne peut les lire. Utilisez le <strong>même mot de passe d'application</strong> sur tous vos appareils.</p>
+            <div class="cloud-form">
+              <input type="email" id="cloudEmail" class="form-input" placeholder="Votre e-mail" autocomplete="username">
+              <input type="password" id="cloudPassword" class="form-input" placeholder="Mot de passe du compte en ligne (8 caractères min.)" autocomplete="current-password">
+            </div>
+            <div class="opt-actions">
+              <button class="btn" style="background:var(--primary);color:#fff;" onclick="cloudSignIn(this)">🔐 Se connecter</button>
+              <button class="btn btn-outline" onclick="cloudSignUp(this)">➕ Créer mon compte</button>
+            </div>
+            <div id="cloudMsg" class="cloud-msg"></div>
+          </div>
+          <div id="cloudSignedIn" style="display:none">
+            <p class="opt-help" id="cloudInfo"></p>
+            <div class="opt-actions">
+              <button class="btn" style="background:var(--primary);color:#fff;" onclick="syncNow({ manual: true })">🔄 Synchroniser maintenant</button>
+              <button class="btn btn-outline" onclick="cloudSignOut()">Se déconnecter</button>
+            </div>
+          </div>
+        </div>
+        <div class="opt-card" id="backupCard">
+          <div class="opt-card-head"><span class="opt-ico">🛡️</span><div><strong>Sauvegarde de vos données</strong><small id="backupStatusText">—</small></div></div>
+          <p class="opt-help">Vos données sont enregistrées uniquement dans ce téléphone. Gardez une copie ailleurs (WhatsApp à vous-même, Google Drive, e-mail) pour ne rien perdre en cas de perte ou de changement de téléphone.</p>
+          <div class="opt-actions">
+            <button class="btn" style="background:var(--primary);color:#fff;" onclick="shareBackup(this)">📤 Envoyer une copie</button>
+            <button class="btn btn-outline" onclick="exportBackup()">⬇️ Télécharger</button>
+          </div>
+        </div>
+        <div class="opt-card" id="installCard">
+          <div class="opt-card-head"><span class="opt-ico">📲</span><div><strong>Installer l'application</strong><small id="installStatusText">—</small></div></div>
+          <p class="opt-help" id="installHelp">Ajoutez SEN-BUUR sur l'écran d'accueil : elle s'ouvre en plein écran comme une vraie application et fonctionne même sans internet.</p>
+          <div class="opt-actions"><button class="btn" id="installBtn" style="background:var(--navy-2);color:#fff;" onclick="installApp()">📲 Installer sur ce téléphone</button></div>
+        </div>
+      </div>
+
       <div class="form-grid" style="margin-top: 1.5rem;">
         <div class="form-group">
           <label class="form-label">Export données (JSON)</label>
@@ -3411,6 +3481,7 @@
         document.getElementById('unlockPassword').value = '';
         document.getElementById('unlockError').classList.remove('visible');
         resetInactivityTimer();
+        scheduleSync(300);
         showToast('✅ Application déverrouillée');
       } else {
         showSecError(document.getElementById('unlockError'), '❌ Mot de passe incorrect');
@@ -3496,6 +3567,7 @@
       encryptAndSaveAll();
       document.getElementById('pinInput').value = '';
       showToast('🔑 Mot de passe changé avec succès');
+      onLocalPasswordChanged(oldKey);
     };
 
     // ── Chiffrement complet des données localStorage (Niveau 3) ──────
@@ -3840,6 +3912,7 @@
         localStorage.setItem('sbat_lastSave', String(now));
         const heure = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
         updateDriveStatus('🟢 Sauvegardé à ' + heure);
+        markBackupDone('drive');
       } catch (err) {
         console.error('backupToDrive error:', err);
         updateDriveStatus('🔴 Erreur sauvegarde');
@@ -3908,6 +3981,7 @@
         localStorage.setItem('sbat_nextId',   String(nextId));
       }
       localStorage.setItem('sbat_lastSave', String(Date.now()));
+      scheduleSync();
       if (driveConnected && gapi.client.getToken()) {
         clearTimeout(driveBackupTimer);
         driveBackupTimer = setTimeout(() => { driveBackupTimer = null; backupToDrive(); }, 1500);
@@ -4970,7 +5044,8 @@
           date: new Date().toISOString().slice(0, 10),
           echeance: index + 1,
           montant: amount,
-          mode: method
+          mode: method,
+          recuNo: nextRecuNo()
         });
         
       } else {
@@ -4991,7 +5066,8 @@
           date: new Date().toISOString().slice(0, 10),
           echeance: idx,
           montant: amount,
-          mode: method
+          mode: method,
+          recuNo: nextRecuNo()
         });
       }
       
@@ -5001,7 +5077,8 @@
       // Afficher le reçu
       const clientSnapshot = { ...currentPaymentClient };
       const echIdx = format === 'new' ? index : (oldIndex - 1);
-      showRecuPaiement(clientSnapshot, echIdx, amount, method);
+      const lastPay = currentPaymentClient.payments[currentPaymentClient.payments.length - 1];
+      showRecuPaiement(clientSnapshot, echIdx, amount, method, { recuNo: lastPay && lastPay.recuNo });
 
       // Rafraîchir
       closePaymentModal();
@@ -5049,7 +5126,8 @@
         date: new Date().toISOString().slice(0, 10),
         echeance: idx,
         montant: amt,
-        mode: mode
+        mode: mode,
+        recuNo: nextRecuNo()
       });
       
       save();
@@ -6309,6 +6387,7 @@
       a.download = `backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      markBackupDone('export');
       showToast('Sauvegarde exportée');
     };
 
@@ -6321,6 +6400,7 @@
           if (data.clients && Array.isArray(data.clients)) {
             clients = data.clients;
             nextId = data.nextId || 1;
+            ensureRecuNos();
             save();
             showToast('Données importées');
             renderClients();
@@ -6468,6 +6548,7 @@
 
     const switchTab = (tabId) => {
       hideTotalRestant();
+      if (tabId === 'options') { refreshBackupStatus(); refreshInstallCard(); }
       updateMobileNav(tabId);
       if (window.innerWidth <= 768) window.scrollTo(0, 0);
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
@@ -6544,7 +6625,7 @@
       const dateAujourd = datePaiement.toLocaleDateString('fr-FR');
       const heureAujourd = opts.date ? '' : new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
       const resteApres = remaining(client);
-      const numRecu = 'REC-' + String(client.id).padStart(4,'0') + '-' + Date.now().toString().slice(-4);
+      const numRecu = opts.recuNo || ('REC-' + String(client.id).padStart(4,'0') + '-' + Date.now().toString().slice(-4));
 
       const body = document.getElementById('recuBody');
       body.innerHTML = `
@@ -7257,7 +7338,7 @@
       const ech = (c.echeances || [])[echIdx];
       const montant = last ? last.montant : (ech ? (ech.paid || ech.montant) : (c['paid' + echeanceNum] || 0));
       if (typeof closePaymentModal === 'function') closePaymentModal();
-      showRecuPaiement(c, echIdx, montant, last ? last.mode : '—', { date: last ? last.date : (ech && ech.date) });
+      showRecuPaiement(c, echIdx, montant, last ? last.mode : '—', { date: last ? last.date : (ech && ech.date), recuNo: last ? recuNoOf(last) : undefined });
       await shareWhatsApp('recu', btn && document.body.contains(btn) ? btn : document.querySelector('.btn-dl-wa'));
     };
 
@@ -7382,13 +7463,507 @@
       const info = c && lastRecuInfo(c);
       if (!info) { showToast('Aucun paiement enregistré pour ce client', 'error'); return; }
       if (info.kind === 'paiement') {
-        showRecuPaiement(c, (Number(info.p.echeance) || 1) - 1, info.p.montant, info.p.mode, { date: info.p.date });
+        showRecuPaiement(c, (Number(info.p.echeance) || 1) - 1, info.p.montant, info.p.mode, { date: info.p.date, recuNo: recuNoOf(info.p) });
       } else {
-        showRecuPaiement(c, -1, c.acompte, info.cash ? 'Comptant' : 'Acompte', { date: c.date, label: info.cash ? 'Paiement comptant' : 'Acompte' });
+        showRecuPaiement(c, -1, c.acompte, info.cash ? 'Comptant' : 'Acompte', { date: c.date, label: info.cash ? 'Paiement comptant' : 'Acompte', recuNo: acompteRecuNoOf(c) });
       }
       closeWaMenu();
       await shareWhatsApp('recu', document.querySelector('.btn-dl-wa'));
     };
+
+    // ═════════════════════════════════════════════════════════════
+    // NUMÉROS DE REÇUS QUI SE SUIVENT (FINAL37) — REC-AAAA-0001, 0002…
+    // Le numéro est enregistré avec le paiement : un reçu renvoyé garde son numéro.
+    // ═════════════════════════════════════════════════════════════
+    const recuSeqOf = (no) => { const m = /-(\d+)$/.exec(no || ''); return m ? parseInt(m[1], 10) : 0; };
+    const formatRecuNo = (seq, date) => {
+      const y = (date && /^\d{4}/.test(date)) ? String(date).slice(0, 4) : String(new Date().getFullYear());
+      return 'REC-' + y + '-' + String(seq).padStart(4, '0');
+    };
+    const maxRecuSeq = () => {
+      let max = 0;
+      clients.forEach(c => {
+        max = Math.max(max, recuSeqOf(c.acompteRecuNo));
+        (c.payments || []).forEach(p => { max = Math.max(max, recuSeqOf(p.recuNo)); });
+      });
+      return max;
+    };
+    const nextRecuNo = (date) => formatRecuNo(maxRecuSeq() + 1, date || new Date().toISOString().slice(0, 10));
+    const hasAcompteRecu = (c) => (c.acompte || 0) > 0;
+
+    // Attribue un numéro aux anciens paiements (ordre chronologique). Renvoie true si quelque chose a changé.
+    function ensureRecuNos() {
+      const todo = [];
+      clients.forEach(c => {
+        if (hasAcompteRecu(c) && !c.acompteRecuNo) todo.push({ date: c.date || '', cid: c.id, k: -1, set: no => { c.acompteRecuNo = no; } });
+        (c.payments || []).forEach((p, i) => { if (!p.recuNo) todo.push({ date: p.date || c.date || '', cid: c.id, k: i, set: no => { p.recuNo = no; } }); });
+      });
+      if (!todo.length) return false;
+      todo.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.cid - b.cid || a.k - b.k);
+      let seq = maxRecuSeq();
+      todo.forEach(t => t.set(formatRecuNo(++seq, t.date)));
+      return true;
+    }
+    const recuNoOf = (p) => { if (!p.recuNo) { p.recuNo = nextRecuNo(p.date); save(); } return p.recuNo; };
+    const acompteRecuNoOf = (c) => { if (!c.acompteRecuNo) { c.acompteRecuNo = nextRecuNo(c.date); save(); } return c.acompteRecuNo; };
+
+    // ═════════════════════════════════════════════════════════════
+    // SAUVEGARDE PROTÉGÉE (FINAL37) : rappel hebdomadaire + envoi d'une copie
+    // ═════════════════════════════════════════════════════════════
+    const BACKUP_DAYS = 7;
+    const lastBackupAt = () => Math.max(parseInt(localStorage.getItem('sbat_lastBackup') || '0', 10) || 0);
+    function markBackupDone(how) {
+      localStorage.setItem('sbat_lastBackup', String(Date.now()));
+      localStorage.setItem('sbat_lastBackupHow', how);
+      refreshBackupStatus();
+    }
+    function backupAgeText() {
+      const t = lastBackupAt();
+      if (!t) return 'Aucune sauvegarde enregistrée';
+      const days = Math.floor((Date.now() - t) / 86400000);
+      const how = localStorage.getItem('sbat_lastBackupHow') === 'drive' ? ' (Google Drive)' : '';
+      return 'Dernière sauvegarde : ' + (days === 0 ? "aujourd'hui" : days === 1 ? 'hier' : 'il y a ' + days + ' jours') + how;
+    }
+    function refreshBackupStatus() {
+      const el = document.getElementById('backupStatusText');
+      if (!el) return;
+      if (cloudSession) { el.textContent = '✅ Sauvegarde automatique en ligne active'; el.style.color = 'var(--success)'; return; }
+      const t = lastBackupAt();
+      const late = !t || (Date.now() - t) > BACKUP_DAYS * 86400000;
+      el.textContent = backupAgeText();
+      el.style.color = late ? 'var(--danger)' : 'var(--success)';
+    }
+    const backupFileName = () => 'sauvegarde_SEN-BUUR_' + new Date().toISOString().slice(0, 10) + '.json';
+    async function shareBackup(btn) {
+      const json = JSON.stringify({ clients, nextId, savedAt: Date.now() }, null, 2);
+      const file = new File([json], backupFileName(), { type: 'application/json' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Sauvegarde SEN-BUUR', text: 'Sauvegarde SEN-BUUR AGRO-TECH du ' + new Date().toLocaleDateString('fr-FR') });
+          markBackupDone('share');
+          showToast('✅ Copie de sauvegarde envoyée');
+          closeBackupReminder();
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      exportBackup();          // ordinateur ou navigateur sans partage : téléchargement
+      closeBackupReminder();
+    }
+    function closeBackupReminder() { document.getElementById('backupReminder')?.classList.remove('active'); }
+    function snoozeBackupReminder() {
+      localStorage.setItem('sbat_backupSnooze', String(Date.now() + 86400000));
+      closeBackupReminder();
+    }
+    function checkBackupReminder() {
+      refreshBackupStatus();
+      if (!clients.length) return;
+      if (typeof driveConnected !== 'undefined' && driveConnected) return;   // Drive sauvegarde déjà automatiquement
+      if (cloudSession) return;                                              // synchro en ligne active
+      const t = lastBackupAt();
+      if (t && Date.now() - t < BACKUP_DAYS * 86400000) return;
+      if (Date.now() < parseInt(localStorage.getItem('sbat_backupSnooze') || '0', 10)) return;
+      let m = document.getElementById('backupReminder');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'backupReminder';
+        m.className = 'sb-modal';
+        document.body.appendChild(m);
+      }
+      m.innerHTML = '<div class="sb-modal-card" role="dialog" aria-modal="true" aria-labelledby="bkTitle">' +
+        '<h3 id="bkTitle">🛡️ Pensez à sauvegarder</h3>' +
+        '<p class="sb-modal-sub">' + escH(backupAgeText()) + '. ' + clients.length + ' client(s) sont enregistrés uniquement sur cet appareil.</p>' +
+        '<p style="font-size:0.88rem;line-height:1.5;margin:0 0 1rem;">Envoyez-vous une copie (WhatsApp, Google Drive ou e-mail) : en cas de perte du téléphone, vous pourrez tout récupérer avec <strong>Options → Importer</strong>.</p>' +
+        '<div class="sb-modal-actions" style="flex-direction:column;gap:0.5rem;">' +
+        '<button class="btn" style="background:var(--navy-2);color:#fff;width:100%;" onclick="closeBackupReminder(); openCloudCard()">☁️ Activer la sauvegarde automatique</button>' +
+        '<button class="btn" style="background:var(--primary);color:#fff;width:100%;" onclick="shareBackup(this)">📤 Envoyer une copie maintenant</button>' +
+        '<button class="btn btn-outline" style="width:100%;" onclick="snoozeBackupReminder()">Plus tard</button>' +
+        '</div></div>';
+      m.classList.add('active');
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // APPLICATION INSTALLABLE (FINAL37)
+    // ═════════════════════════════════════════════════════════════
+    let deferredInstall = null;
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; refreshInstallCard(); });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; showToast('✅ Application installée sur l\'écran d\'accueil'); refreshInstallCard(); });
+    function refreshInstallCard() {
+      const st = document.getElementById('installStatusText'), btn = document.getElementById('installBtn'), help = document.getElementById('installHelp');
+      if (!st || !btn) return;
+      if (isStandalone()) {
+        st.textContent = '✅ Installée — vous l\'utilisez en mode application'; st.style.color = 'var(--success)'; btn.style.display = 'none';
+      } else if (deferredInstall) {
+        st.textContent = 'Prête à installer'; st.style.color = 'var(--primary)'; btn.style.display = '';
+      } else if (isIOS()) {
+        st.textContent = 'Sur iPhone : avec Safari'; st.style.color = 'var(--text-secondary)'; btn.style.display = '';
+      } else {
+        st.textContent = 'Depuis le menu du navigateur'; st.style.color = 'var(--text-secondary)'; btn.style.display = '';
+      }
+    }
+    async function installApp() {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        try { await deferredInstall.userChoice; } catch (e) {}
+        deferredInstall = null;
+        refreshInstallCard();
+        return;
+      }
+      const help = isIOS()
+        ? 'Dans <strong>Safari</strong>, touchez le bouton <strong>Partager</strong> <span style="font-size:1.1rem">⬆️</span> en bas de l\'écran, puis <strong>« Sur l\'écran d\'accueil »</strong>, puis <strong>Ajouter</strong>.'
+        : 'Dans <strong>Chrome</strong>, touchez le menu <strong>⋮</strong> en haut à droite, puis <strong>« Installer l\'application »</strong> ou <strong>« Ajouter à l\'écran d\'accueil »</strong>.';
+      let m = document.getElementById('installGuide');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'installGuide'; m.className = 'sb-modal';
+        m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+        document.body.appendChild(m);
+      }
+      m.innerHTML = '<div class="sb-modal-card" role="dialog" aria-modal="true"><h3>📲 Installer SEN-BUUR</h3>' +
+        '<p style="font-size:0.92rem;line-height:1.6;">' + help + '</p>' +
+        '<p class="sb-modal-sub">L\'icône SEN-BUUR apparaîtra sur votre écran d\'accueil. Vos données restent les mêmes.</p>' +
+        '<div class="sb-modal-actions"><button class="btn btn-outline" onclick="document.getElementById(\'installGuide\').classList.remove(\'active\')">Compris</button></div></div>';
+      m.classList.add('active');
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker :', e)); });
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // SYNCHRONISATION EN LIGNE CHIFFRÉE (FINAL38) — Supabase
+    // Chaque client est chiffré sur l'appareil (AES-GCM 256, clé PBKDF2 310 000 tours
+    // dérivée du mot de passe de l'application). Le serveur ne reçoit que du texte chiffré.
+    // ═════════════════════════════════════════════════════════════
+    const SB_URL = 'https://qpetqixxhusmygaffwao.supabase.co';
+    const SB_KEY = 'sb_publishable_9rdnzwrcYp3KFSt62gpEpQ_w56WC2eq';   // clé publique : l'accès est limité par compte (RLS)
+    const SYNC_TABLE = 'sbat_records';
+    const META_UID = '__meta';
+    const KDF_ITER = 310000;
+    let sb = null, cloudSession = null, cloudKey = null, cloudKeyFor = null;
+    let syncing = false, syncAgain = false, syncTimer = null, syncError = '', syncBadgeState = '';
+    let syncState = (() => { try { return JSON.parse(localStorage.getItem('sbat_sync') || '{}'); } catch (e) { return {}; } })();
+    const resetSyncState = (user) => { syncState = { user: user || null, cursor: null, hashes: {}, dirtyAt: {} }; saveSyncState(); };
+    const saveSyncState = () => { try { localStorage.setItem('sbat_sync', JSON.stringify(syncState)); } catch (e) {} };
+    if (!syncState.hashes) syncState.hashes = {};
+    if (!syncState.dirtyAt) syncState.dirtyAt = {};
+
+    const hashClient = (c) => CryptoJS.SHA256(JSON.stringify(c)).toString();
+    function ensureUids() {
+      let changed = false;
+      const seen = new Set();
+      clients.forEach(c => {
+        if (!c._uid) {   // identifiant stable : le même client importé sur 2 appareils garde le même identifiant
+          c._uid = 'c' + CryptoJS.SHA256([c.id, c.date, c.nom, c.tel].join('|')).toString().slice(0, 24);
+          changed = true;
+        }
+        if (seen.has(c._uid)) { c._uid = 'c' + CryptoJS.lib.WordArray.random(12).toString(); changed = true; }
+        seen.add(c._uid);
+      });
+      return changed;
+    }
+
+    // ── Chiffrement (WebCrypto) ──
+    const te = new TextEncoder(), td = new TextDecoder();
+    const toB64 = (buf) => { const u = new Uint8Array(buf); let x = ''; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(x); };
+    const fromB64 = (str) => Uint8Array.from(atob(str), ch => ch.charCodeAt(0));
+    async function deriveCloudKey(pwd, saltB64, iter) {
+      const base = await crypto.subtle.importKey('raw', te.encode(pwd), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(saltB64), iterations: iter, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function sealJSON(obj, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)));
+      return 'g1:' + toB64(iv) + ':' + toB64(ct);
+    }
+    async function openJSON(str, key) {
+      const [v, iv, ct] = String(str).split(':');
+      if (v !== 'g1') throw new Error('format inconnu');
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, key, fromB64(ct));
+      return JSON.parse(td.decode(pt));
+    }
+
+    // ── Clé du compte : sel + contrôle stockés en ligne (sans le mot de passe) ──
+    async function writeMeta(pwd) {
+      const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+      const key = await deriveCloudKey(pwd, salt, KDF_ITER);
+      const payload = JSON.stringify({ v: 1, salt, iter: KDF_ITER, check: await sealJSON('SBAT-OK', key) });
+      const { data, error } = await sb.from(SYNC_TABLE).upsert({ uid: META_UID, payload, deleted: false }).select('updated_at').single();
+      if (error) throw error;
+      cloudKey = key; cloudKeyFor = pwd + '|' + data.updated_at;
+    }
+    async function ensureCloudKey(pwd) {
+      const { data, error } = await sb.from(SYNC_TABLE).select('payload,updated_at').eq('uid', META_UID).maybeSingle();
+      if (error) throw error;
+      if (!data) { await writeMeta(pwd); return true; }          // premier appareil du compte
+      const stamp = pwd + '|' + data.updated_at;
+      if (cloudKey && cloudKeyFor === stamp) return true;
+      const meta = JSON.parse(data.payload);
+      const key = await deriveCloudKey(pwd, meta.salt, meta.iter || KDF_ITER);
+      let ok = false;
+      try { ok = (await openJSON(meta.check, key)) === 'SBAT-OK'; } catch (e) {}
+      if (!ok) { cloudKey = null; cloudKeyFor = null; syncError = 'password'; return false; }
+      cloudKey = key; cloudKeyFor = stamp;
+      return true;
+    }
+
+    // ── Réception des modifications des autres appareils ──
+    async function applyRemote(row, key) {
+      const idx = clients.findIndex(c => c._uid === row.uid);
+      const local = idx >= 0 ? clients[idx] : null;
+      const localDirty = !!local && hashClient(local) !== syncState.hashes[row.uid];
+      if (localDirty && (syncState.dirtyAt[row.uid] || Date.now()) > Date.parse(row.updated_at)) return false;   // modification locale plus récente
+      if (row.deleted) {
+        delete syncState.hashes[row.uid]; delete syncState.dirtyAt[row.uid];
+        if (local) { clients.splice(idx, 1); return true; }
+        return false;
+      }
+      let data;
+      try { data = await openJSON(row.payload, key); } catch (e) { syncError = 'decrypt'; return false; }
+      if (!data || typeof data !== 'object') return false;
+      data._uid = row.uid;
+      const remoteHash = hashClient(data);
+      if (local && remoteHash === syncState.hashes[row.uid]) return false;                 // rien de nouveau
+      if (!local && syncState.hashes[row.uid] && remoteHash === syncState.hashes[row.uid]) return false;   // supprimé ici, pas encore envoyé : ne pas le faire revenir
+      const clash = clients.find(c => c.id === data.id && c._uid !== row.uid);
+      if (clash) {   // même numéro créé sur 2 appareils hors ligne : on renumérote le client local
+        clash.id = Math.max(data.id, ...clients.map(c => Number(c.id) || 0)) + 1;
+        syncState.dirtyAt[clash._uid] = Date.now();
+      }
+      const at = clients.findIndex(c => c._uid === row.uid);
+      if (at >= 0) clients[at] = data; else clients.push(data);
+      syncState.hashes[row.uid] = hashClient(data);
+      delete syncState.dirtyAt[row.uid];
+      return true;
+    }
+    async function pullChanges(key) {
+      let applied = 0, page = 0;
+      let maxSeen = syncState.cursor || '1970-01-01T00:00:00Z';
+      const since = new Date(Date.parse(maxSeen) - 5000).toISOString();   // petite marge de sécurité
+      for (;;) {
+        const { data, error } = await sb.from(SYNC_TABLE).select('uid,payload,deleted,updated_at')
+          .neq('uid', META_UID).gt('updated_at', since).order('updated_at', { ascending: true })
+          .range(page * 500, page * 500 + 499);
+        if (error) throw error;
+        for (const row of data) {
+          if (await applyRemote(row, key)) applied++;
+          if (Date.parse(row.updated_at) > Date.parse(maxSeen)) maxSeen = row.updated_at;
+        }
+        if (data.length < 500) break;
+        page++;
+      }
+      syncState.cursor = maxSeen;
+      return applied;
+    }
+
+    // ── Envoi des modifications de cet appareil ──
+    async function pushChanges(key) {
+      const rows = [], done = [];
+      for (const c of clients) {
+        const h = hashClient(c);
+        if (syncState.hashes[c._uid] !== h) { rows.push({ uid: c._uid, payload: await sealJSON(c, key), deleted: false }); done.push([c._uid, h]); }
+      }
+      const present = new Set(clients.map(c => c._uid));
+      Object.keys(syncState.hashes).forEach(uid => {
+        if (!present.has(uid)) { rows.push({ uid, payload: '', deleted: true }); done.push([uid, null]); }
+      });
+      for (let i = 0; i < rows.length; i += 100) {
+        const { error } = await sb.from(SYNC_TABLE).upsert(rows.slice(i, i + 100));
+        if (error) throw error;
+      }
+      done.forEach(([uid, h]) => { if (h) syncState.hashes[uid] = h; else delete syncState.hashes[uid]; delete syncState.dirtyAt[uid]; });
+      return rows.length;
+    }
+
+    function refreshViewsAfterSync() {
+      [() => renderClients(), () => renderClientsSoldes(), () => filterClients(), () => renderMobileKpi(), () => renderStats()]
+        .forEach(f => { try { f(); } catch (e) {} });
+    }
+
+    async function syncNow(opts = {}) {
+      const pwd = opts.pwd || sessionKey;
+      if (!sb || !cloudSession || !pwd) return;
+      if (!navigator.onLine) { setSyncBadge('offline'); if (opts.manual) showToast('Pas de connexion internet : la synchronisation se fera au retour du réseau', 'error'); return; }
+      if (syncing) { syncAgain = true; return; }
+      syncing = true; setSyncBadge('busy');
+      try {
+        const uidsChanged = ensureUids();
+        if (!(await ensureCloudKey(pwd))) { setSyncBadge('password'); return; }
+        syncError = '';
+        const applied = await pullChanges(cloudKey);
+        if (applied || uidsChanged) {
+          nextId = Math.max(nextId, ...clients.map(c => (Number(c.id) || 0) + 1));
+          encryptAndSaveAll();
+          if (applied) refreshViewsAfterSync();
+        }
+        const pushed = await pushChanges(cloudKey);
+        syncState.lastSync = Date.now();
+        setSyncBadge(syncError === 'decrypt' ? 'decrypt' : 'ok');
+        if (opts.manual) showToast('☁️ Synchronisé : ' + applied + ' reçu(s), ' + pushed + ' envoyé(s)');
+      } catch (e) {
+        console.warn('Synchro :', e);
+        setSyncBadge('error');
+        if (opts.manual) showToast('Erreur de synchronisation : ' + (e.message || e), 'error');
+      } finally {
+        syncing = false;
+        saveSyncState();
+        if (syncAgain) { syncAgain = false; setTimeout(() => syncNow(), 300); }
+      }
+    }
+    function scheduleSync(delay = 2500) {
+      if (!cloudSession || !sessionKey) return;
+      ensureUids();
+      const now = Date.now();
+      clients.forEach(c => { if (syncState.hashes[c._uid] !== hashClient(c) && !syncState.dirtyAt[c._uid]) syncState.dirtyAt[c._uid] = now; });
+      saveSyncState();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => syncNow(), delay);
+    }
+    const waitSyncIdle = async () => { for (let i = 0; i < 100 && syncing; i++) await new Promise(r => setTimeout(r, 200)); };
+    async function onLocalPasswordChanged(oldPwd) {
+      if (!sb || !cloudSession) return;
+      try {
+        await waitSyncIdle();
+        if (oldPwd) await syncNow({ pwd: oldPwd });            // 1. tout récupérer avec l'ancien mot de passe
+        await waitSyncIdle();
+        if (!(await ensureCloudKey(sessionKey))) {             // 2. nouveau mot de passe → nouvelle clé, tout est re-chiffré
+          await writeMeta(sessionKey);
+          syncState.hashes = {}; syncState.dirtyAt = {}; saveSyncState();
+        }
+        syncError = '';
+        await syncNow();
+        showToast('☁️ Données en ligne protégées par le nouveau mot de passe');
+      } catch (e) {
+        console.warn(e);
+        showToast('⚠️ Synchronisation à refaire : ' + (e.message || e), 'error');
+      }
+    }
+
+    // ── Compte en ligne ──
+    function onCloudUser(session) {
+      cloudSession = session;
+      const uid = session && session.user ? session.user.id : null;
+      if (uid && syncState.user !== uid) resetSyncState(uid);
+      refreshCloudCard(); refreshBackupStatus();
+      setSyncBadge(session ? (syncBadgeState || 'busy') : '');
+    }
+    async function initCloudSync() {
+      refreshCloudCard();
+      if (!window.supabase || !window.crypto || !crypto.subtle) { setCloudMsg('Synchronisation indisponible sur ce navigateur ou sans internet au premier lancement.'); return; }
+      if (!sb) {
+        sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sbat_cloud_auth' } });
+        sb.auth.onAuthStateChange((ev, session) => {
+          onCloudUser(session);
+          if (session && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) scheduleSync(300);
+        });
+        window.addEventListener('online', () => syncNow());
+        window.addEventListener('offline', () => setSyncBadge('offline'));
+        document.addEventListener('visibilitychange', () => { if (cloudSession && sessionKey) syncNow(); });
+        setInterval(() => { if (cloudSession && sessionKey && document.visibilityState === 'visible') syncNow(); }, 60000);
+        const badge = document.getElementById('driveHeaderStatus');
+        if (badge) badge.onclick = openCloudCard;
+      }
+      const { data } = await sb.auth.getSession();
+      onCloudUser(data.session);
+      if (data.session) syncNow();
+    }
+    function openCloudCard() { switchTab('options'); setTimeout(() => { const el = document.getElementById('cloudCard'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); }, 150); }
+    const setCloudMsg = (msg, ok) => { const el = document.getElementById('cloudMsg'); if (el) { el.textContent = msg || ''; el.style.color = ok ? 'var(--success)' : 'var(--danger)'; } };
+    const cloudErrFr = (e) => {
+      const m = String((e && e.message) || e);
+      if (/invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
+      if (/not confirmed/i.test(m)) return 'Confirmez d\'abord votre e-mail : cliquez sur le lien reçu, puis reconnectez-vous.';
+      if (/already registered|already been registered/i.test(m)) return 'Ce compte existe déjà : utilisez « Se connecter ».';
+      if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Mot de passe trop faible : 8 caractères minimum.';
+      if (/rate limit|too many/i.test(m)) return 'Trop d\'essais : patientez quelques minutes.';
+      if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
+      return m;
+    };
+    async function cloudSignIn(btn) {
+      if (!sb) await initCloudSync();
+      if (!sb) return;
+      const email = document.getElementById('cloudEmail').value.trim(), password = document.getElementById('cloudPassword').value;
+      if (!email || !password) { setCloudMsg('Indiquez votre e-mail et le mot de passe du compte.'); return; }
+      btn && (btn.disabled = true); setCloudMsg('Connexion…', true);
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn && (btn.disabled = false);
+      if (error) { setCloudMsg(cloudErrFr(error)); return; }
+      document.getElementById('cloudPassword').value = '';
+      setCloudMsg('');
+      showToast('☁️ Connecté : synchronisation en cours…');
+    }
+    async function cloudSignUp(btn) {
+      if (!sb) await initCloudSync();
+      if (!sb) return;
+      const email = document.getElementById('cloudEmail').value.trim(), password = document.getElementById('cloudPassword').value;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setCloudMsg('E-mail invalide.'); return; }
+      if (password.length < 8) { setCloudMsg('Mot de passe du compte : 8 caractères minimum.'); return; }
+      btn && (btn.disabled = true); setCloudMsg('Création du compte…', true);
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      btn && (btn.disabled = false);
+      if (error) { setCloudMsg(cloudErrFr(error)); return; }
+      document.getElementById('cloudPassword').value = '';
+      if (!data.session) setCloudMsg('✉️ Un e-mail de confirmation a été envoyé à ' + email + '. Cliquez sur le lien, puis revenez ici et touchez « Se connecter ».', true);
+    }
+    async function cloudSignOut() {
+      if (!sb) return;
+      if (!confirm('Se déconnecter de la synchronisation ?\n\nVos données restent sur ce téléphone, mais ne seront plus sauvegardées en ligne.')) return;
+      clearTimeout(syncTimer);
+      await syncNow();
+      await sb.auth.signOut();
+      resetSyncState(null);
+      cloudKey = null; cloudKeyFor = null; syncBadgeState = '';
+      onCloudUser(null);
+      const badge = document.getElementById('driveHeaderStatus');
+      if (badge) { badge.textContent = '☁️ Drive'; badge.className = 'lock-indicator'; badge.title = 'Statut Drive'; }
+      showToast('Déconnecté de la synchronisation');
+    }
+
+    // ── Affichage de l'état ──
+    function setSyncBadge(state) {
+      if (state) syncBadgeState = state;
+      const labels = { ok: '☁️ Synchro ✓', busy: '☁️ Synchro…', offline: '☁️ Hors ligne', error: '☁️ Erreur', password: '☁️ ⚠️ Mot de passe', decrypt: '☁️ ⚠️ Synchro' };
+      const titles = {
+        ok: 'Synchronisé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        busy: 'Synchronisation en cours', offline: 'Hors ligne : les modifications seront envoyées au retour du réseau',
+        error: 'Erreur de synchronisation : nouvel essai automatique', password: 'Le mot de passe de l\'application est différent de celui de vos autres appareils',
+        decrypt: 'Certaines données n\'ont pas pu être lues'
+      };
+      const badge = document.getElementById('driveHeaderStatus');
+      if (badge && cloudSession && state) {
+        badge.textContent = labels[state] || '☁️';
+        badge.title = titles[state] || '';
+        badge.className = 'lock-indicator sync-' + state;
+      }
+      refreshCloudCard();
+    }
+    function refreshCloudCard() {
+      const st = document.getElementById('cloudStatusText');
+      if (!st) return;
+      const inEl = document.getElementById('cloudSignedIn'), outEl = document.getElementById('cloudSignedOut');
+      if (!cloudSession) {
+        st.textContent = 'Non connectée — données uniquement sur ce téléphone'; st.style.color = 'var(--text-secondary)';
+        inEl.style.display = 'none'; outEl.style.display = '';
+        return;
+      }
+      inEl.style.display = ''; outEl.style.display = 'none';
+      const email = cloudSession.user && cloudSession.user.email || '';
+      const last = syncState.lastSync ? new Date(syncState.lastSync).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'jamais';
+      let html = 'Compte : <strong>' + escH(email) + '</strong><br>Dernière synchronisation : <strong>' + last + '</strong> · ' + clients.length + ' client(s)';
+      if (syncBadgeState === 'password') {
+        html += '<br><span style="color:var(--danger);font-weight:600;">⚠️ Le mot de passe de l\'application sur ce téléphone est différent de celui utilisé sur vos autres appareils. Mettez le même mot de passe (Options → Changer le mot de passe) pour reprendre la synchronisation.</span>';
+        st.textContent = '⚠️ Synchronisation en pause'; st.style.color = 'var(--danger)';
+      } else if (syncBadgeState === 'offline') {
+        st.textContent = 'Hors ligne — envoi au retour du réseau'; st.style.color = 'var(--warning)';
+      } else if (syncBadgeState === 'error') {
+        st.textContent = 'Erreur — nouvel essai automatique'; st.style.color = 'var(--danger)';
+      } else {
+        st.textContent = '✅ Active — sauvegarde automatique'; st.style.color = 'var(--success)';
+      }
+      document.getElementById('cloudInfo').innerHTML = html;
+    }
 
     const openShareModal = () => {
       let m = document.getElementById('shareModal');
@@ -7471,6 +8046,10 @@
 
     const appInit = () => {
       init();
+      if (ensureRecuNos()) save();
+      setTimeout(checkBackupReminder, 1500);
+      initCloudSync();
+      refreshInstallCard();
       buildMobileNav();
       updateMobileNav('vente');
       initTimeoutButtons();

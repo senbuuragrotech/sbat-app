@@ -1,0 +1,17 @@
+{
+  "name": "SEN-BUUR AGRO-TECH — Gestion des ventes",
+  "short_name": "SEN-BUUR",
+  "description": "Ventes, crédits, factures et reçus SEN-BUUR AGRO-TECH",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
